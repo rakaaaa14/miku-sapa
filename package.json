@@ -1,0 +1,21 @@
+{
+  "name": "miku-sapa",
+  "version": "1.0.0",
+  "description": "Miku menyapa saat Windows menyala",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . MikuSapa --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/dist\""
+  },
+  "dependencies": {
+    "pixi-live2d-display": "^0.4.0",
+    "pixi.js": "^6.5.10"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-packager": "^17.1.2"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}

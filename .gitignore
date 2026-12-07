@@ -1,0 +1,10 @@
+node_modules/
+dist/
+backup_tekstur_4096/
+*.log
+log.txt
+config.local.json
+.env
+Thumbs.db
+desktop.ini
+.vscode/
