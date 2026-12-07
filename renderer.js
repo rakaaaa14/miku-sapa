@@ -28,7 +28,9 @@ const CONFIG = {
   //    "Kandidat watermark" di terminal, mis. [120, 121]
   extraHideIndices: [],
   // Cetak daftar drawable yang menimpa area kotak watermark (untuk diagnosa)
-  debugWatermark: true
+  debugWatermark: false,
+  // Cetak daftar semua parameter model ke terminal (hanya untuk diagnosa)
+  debugParams: false
 };
 
 window.addEventListener('error', (e) => {
@@ -37,6 +39,18 @@ window.addEventListener('error', (e) => {
 window.addEventListener('unhandledrejection', (e) => {
   console.error('PROMISE ERROR: ' + ((e.reason && e.reason.stack) || e.reason));
 });
+
+// Mode tampil, dikirim dari main.js lewat alamat (?mode=...):
+//   sapa    = sapaan sesuai jam + suara okaeri (seperti v1)
+//   panggil = dipanggil lewat hotkey / klik tray
+//   mulai   = saat program baru dinyalakan
+const MODE = new URLSearchParams(location.search).get('mode') || 'sapa';
+const MODES = {
+  sapa: { text: () => greetingText(), sound: true, visibleMs: 7000 },
+  panggil: { text: () => 'Ya, ada apa?', sound: false, visibleMs: 5000 },
+  mulai: { text: () => 'Aku aktif di tray. Panggil aku dengan Ctrl+Alt+M ya!', sound: false, visibleMs: 6500 }
+};
+const MODE_CFG = MODES[MODE] || MODES.sapa;
 
 function greetingText() {
   const hour = new Date().getHours();
@@ -292,7 +306,7 @@ function applyWatermarkParam(set) {
 
     if (raw && raw.parameters) {
       // Diagnosa sementara: daftar semua parameter (untuk menyusun gerakan melambai)
-      try {
+      if (CONFIG.debugParams) try {
         const P = raw.parameters;
         // Parameter Param_Angle_Rotation_*_ArtMesh* (ratusan baris fisika) dilewati
         const lines = [];
@@ -345,12 +359,12 @@ function applyWatermarkParam(set) {
       } catch (e) {}
     }
 
-    const visibleMs = CONFIG.poseTest ? POSE_TEST_ITEMS.length * POSE_TEST_STEP * 1000 + 1000 : CONFIG.visibleMs;
+    const visibleMs = CONFIG.poseTest ? POSE_TEST_ITEMS.length * POSE_TEST_STEP * 1000 + 1000 : MODE_CFG.visibleMs;
 
     setTimeout(() => {
-      bubble.textContent = greetingText();
+      bubble.textContent = MODE_CFG.text();
       bubble.classList.add('show');
-      playSound();
+      if (MODE_CFG.sound) playSound();
     }, CONFIG.bubbleDelayMs);
 
     if (CONFIG.poseTest) {
